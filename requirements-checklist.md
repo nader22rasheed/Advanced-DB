@@ -7,9 +7,9 @@
 - [x] 1.1 Create tablespace `homeworkts` (1000 MB, 3 datafiles, AUTOEXTEND 10 MB, MAXSIZE 2000 MB)
 - [x] 1.2 Explain methods to expand a full tablespace
 - [x] 1.3 Query all tablespaces, total sizes, and physical paths (output saved)
-- [ ] 1.4 Create profile `homeworkpf` (30d password, 3 failed attempts -> 1d lock, 15m idle, max 2 sessions)
-- [ ] 1.5 Create user `homeworku` (default `homeworkts`, 100 MB quota, connect + create table)
-- [ ] 1.6 Create role (connect, create index, SELECT/DML on another schema's table), assign to `homeworku`, test
+- [x] 1.4 Create profile `homeworkpf` (30d password, 3 failed attempts -> 1d lock, 15m idle, max 2 sessions)
+- [x] 1.5 Create user `homeworku` (default `homeworkts`, 100 MB quota, connect + create table)
+- [x] 1.6 Create role (connect, create index, SELECT/DML on another schema's table), assign to `homeworku`, test
 - [ ] 1.7 Force Redo Log switch and query log status (output saved)
 - [ ] 1.8 Metadata-only Data Pump export for `homeworku` + attach log file
 - [ ] 1.9 Build 10-table Bank Management System schema + seed data
