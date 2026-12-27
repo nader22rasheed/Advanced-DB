@@ -1,129 +1,169 @@
 -- =========================================================================
--- Part 1 - Task 1.9 (DML): Sample Seed Data for Bank Management System
--- Run as HOMEWORKU (orcl_homeworku)
+-- Part 1 - Task 1.9 (DDL): Bank Management System Schema
+-- Run as HOMEWORKU (orcl_homeworku) -> stored automatically in HOMEWORKTS
 -- =========================================================================
 
 -- 1. Branch
-INSERT INTO Branch (Branch_ID, Branch_Code, Address, Phone) VALUES (1, 'DM-001', 'Damascus - Central - Al-Malki St', '+963-11-3310001');
-INSERT INTO Branch (Branch_ID, Branch_Code, Address, Phone) VALUES (2, 'DM-002', 'Damascus - Central - Mezzeh Highway', '+963-11-6120002');
-INSERT INTO Branch (Branch_ID, Branch_Code, Address, Phone) VALUES (3, 'AL-001', 'Aleppo - North - Al-Aziziyah', '+963-21-2240003');
-INSERT INTO Branch (Branch_ID, Branch_Code, Address, Phone) VALUES (4, 'LT-001', 'Latakia - Coast - Corniche St', '+963-41-4250004');
+CREATE TABLE Branch (
+    Branch_ID   NUMBER(10)    NOT NULL,
+    Branch_Code VARCHAR2(20)  NOT NULL,
+    Address     VARCHAR2(200) NOT NULL,
+    Phone       VARCHAR2(25),
+    CONSTRAINT pk_branch      PRIMARY KEY (Branch_ID),
+    CONSTRAINT uq_branch_code UNIQUE (Branch_Code)
+);
 
 -- 2. Employee
-INSERT INTO Employee (Employee_ID, First_Name, Last_Name, Position, Branch_ID) VALUES (101, 'Sami', 'Haddad', 'Branch Manager', 1);
-INSERT INTO Employee (Employee_ID, First_Name, Last_Name, Position, Branch_ID) VALUES (102, 'Rana', 'Khoury', 'Senior Teller', 2);
-INSERT INTO Employee (Employee_ID, First_Name, Last_Name, Position, Branch_ID) VALUES (103, 'Tariq', 'Mansour', 'Loan Officer', 3);
-INSERT INTO Employee (Employee_ID, First_Name, Last_Name, Position, Branch_ID) VALUES (104, 'Dima', 'Nasser', 'Customer Service', 4);
+CREATE TABLE Employee (
+    Employee_ID NUMBER(10)   NOT NULL,
+    First_Name  VARCHAR2(50) NOT NULL,
+    Last_Name   VARCHAR2(50) NOT NULL,
+    Position    VARCHAR2(50) NOT NULL,
+    Branch_ID   NUMBER(10)   NOT NULL,
+    CONSTRAINT pk_employee   PRIMARY KEY (Employee_ID),
+    CONSTRAINT fk_emp_branch FOREIGN KEY (Branch_ID) REFERENCES Branch (Branch_ID)
+);
 
 -- 3. Customer
-INSERT INTO Customer (Customer_ID, First_Name, Last_Name, Date_of_Birth, Address, Phone, Email)
-VALUES (201, 'Ahmad', 'Al-Khatib', TO_DATE('1994-05-12', 'YYYY-MM-DD'), 'Damascus, Al-Malki', '+963-933-111001', 'ahmad.khatib@bankmail.com');
-
-INSERT INTO Customer (Customer_ID, First_Name, Last_Name, Date_of_Birth, Address, Phone, Email)
-VALUES (202, 'Lina', 'Darwish', TO_DATE('1986-11-20', 'YYYY-MM-DD'), 'Damascus, Mezzeh', '+963-944-111002', 'lina.darwish@bankmail.com');
-
-INSERT INTO Customer (Customer_ID, First_Name, Last_Name, Date_of_Birth, Address, Phone, Email)
-VALUES (203, 'Omar', 'Saleh', TO_DATE('1978-03-08', 'YYYY-MM-DD'), 'Aleppo, Al-Aziziyah', '+963-955-111003', 'omar.saleh@bankmail.com');
-
-INSERT INTO Customer (Customer_ID, First_Name, Last_Name, Date_of_Birth, Address, Phone, Email)
-VALUES (204, 'Maya', 'Hassan', TO_DATE('1999-08-17', 'YYYY-MM-DD'), 'Latakia, Corniche', '+963-966-111004', 'maya.hassan@bankmail.com');
-
-INSERT INTO Customer (Customer_ID, First_Name, Last_Name, Date_of_Birth, Address, Phone, Email)
-VALUES (205, 'Karim', 'Youssef', TO_DATE('1990-01-25', 'YYYY-MM-DD'), 'Damascus, Abu Rummaneh', '+963-988-111005', 'karim.youssef@bankmail.com');
+CREATE TABLE Customer (
+    Customer_ID   NUMBER(10)    NOT NULL,
+    First_Name    VARCHAR2(50)  NOT NULL,
+    Last_Name     VARCHAR2(50)  NOT NULL,
+    Date_of_Birth DATE          NOT NULL,
+    Address       VARCHAR2(200),
+    Phone         VARCHAR2(25),
+    Email         VARCHAR2(100),
+    CONSTRAINT pk_customer   PRIMARY KEY (Customer_ID),
+    CONSTRAINT uq_cust_email UNIQUE (Email)
+);
 
 -- 4. External_Customer
-INSERT INTO External_Customer (ECustomer_ID, First_Name, Last_Name, Bank_Name, IBAN_Number, Account_Number)
-VALUES (301, 'Fadi', 'Nassar', 'Commercial Bank of Syria', 'SY42CBS000100200300400501', 'CBS-880011');
+CREATE TABLE External_Customer (
+    ECustomer_ID   NUMBER(10)    NOT NULL,
+    First_Name     VARCHAR2(50)  NOT NULL,
+    Last_Name      VARCHAR2(50)  NOT NULL,
+    Bank_Name      VARCHAR2(100) NOT NULL,
+    IBAN_Number    VARCHAR2(34)  NOT NULL,
+    Account_Number VARCHAR2(30)  NOT NULL,
+    CONSTRAINT pk_ext_customer PRIMARY KEY (ECustomer_ID),
+    CONSTRAINT uq_ext_iban     UNIQUE (IBAN_Number)
+);
 
-INSERT INTO External_Customer (ECustomer_ID, First_Name, Last_Name, Bank_Name, IBAN_Number, Account_Number)
-VALUES (302, 'Nour', 'Al-Ali', 'Byblos Bank Syria', 'SY89BBS000500600700800902', 'BBS-770022');
+-- 5. Account
+CREATE TABLE Account (
+    Account_ID     NUMBER(10)    NOT NULL,
+    Account_Number VARCHAR2(30)  NOT NULL,
+    Account_Type   VARCHAR2(30)  NOT NULL,
+    Balance        NUMBER(15, 2) DEFAULT 0       NOT NULL,
+    Opening_Date   DATE          DEFAULT SYSDATE NOT NULL,
+    Branch_ID      NUMBER(10)    NOT NULL,
+    CONSTRAINT pk_account      PRIMARY KEY (Account_ID),
+    CONSTRAINT uq_acc_number   UNIQUE (Account_Number),
+    CONSTRAINT fk_acc_branch   FOREIGN KEY (Branch_ID) REFERENCES Branch (Branch_ID),
+    CONSTRAINT chk_acc_balance CHECK (Balance >= 0)
+);
 
--- 5. Account (Includes Account 1001 for Task 2.6 and zero-balance Account 1005 for Task 2.2)
-INSERT INTO Account (Account_ID, Account_Number, Account_Type, Balance, Opening_Date, Branch_ID)
-VALUES (1001, 'ACC-2026-1001', 'SAVINGS', 5000.00, TO_DATE('2025-01-10', 'YYYY-MM-DD'), 1);
-
-INSERT INTO Account (Account_ID, Account_Number, Account_Type, Balance, Opening_Date, Branch_ID)
-VALUES (1002, 'ACC-2026-1002', 'CHECKING', 12000.00, TO_DATE('2025-02-14', 'YYYY-MM-DD'), 2);
-
-INSERT INTO Account (Account_ID, Account_Number, Account_Type, Balance, Opening_Date, Branch_ID)
-VALUES (1003, 'ACC-2026-1003', 'BUSINESS', 8500.00, TO_DATE('2025-03-20', 'YYYY-MM-DD'), 3);
-
-INSERT INTO Account (Account_ID, Account_Number, Account_Type, Balance, Opening_Date, Branch_ID)
-VALUES (1004, 'ACC-2026-1004', 'SAVINGS', 3200.00, TO_DATE('2025-06-05', 'YYYY-MM-DD'), 4);
-
-INSERT INTO Account (Account_ID, Account_Number, Account_Type, Balance, Opening_Date, Branch_ID)
-VALUES (1005, 'ACC-2026-1005', 'CHECKING', 0.00, TO_DATE('2026-01-05', 'YYYY-MM-DD'), 1);
-
--- 6. Customer_Account (Account 1003 is a joint account shared by Customers 203 and 204)
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (201, 1001, 100.00);
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (202, 1002, 100.00);
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (203, 1003, 60.00);
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (204, 1003, 40.00);
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (204, 1004, 100.00);
-INSERT INTO Customer_Account (Customer_ID, Account_ID, Ownership_Share) VALUES (205, 1005, 100.00);
+-- 6. Customer_Account (Many-to-Many Junction Table)
+CREATE TABLE Customer_Account (
+    Customer_ID     NUMBER(10)   NOT NULL,
+    Account_ID      NUMBER(10)   NOT NULL,
+    Ownership_Share NUMBER(5, 2) DEFAULT 100 NOT NULL,
+    CONSTRAINT pk_cust_acc    PRIMARY KEY (Customer_ID, Account_ID),
+    CONSTRAINT fk_ca_customer FOREIGN KEY (Customer_ID) REFERENCES Customer (Customer_ID),
+    CONSTRAINT fk_ca_account  FOREIGN KEY (Account_ID)  REFERENCES Account (Account_ID),
+    CONSTRAINT chk_ca_share   CHECK (Ownership_Share > 0 AND Ownership_Share <= 100)
+);
 
 -- 7. Card
-INSERT INTO Card (Card_ID, Card_Number, Card_Type, Expiration_Date, CVV_Code, Issue_Date, Card_Status, Account_ID, Customer_ID)
-VALUES (401, '4532010010014001', 'DEBIT', TO_DATE('2028-01-10', 'YYYY-MM-DD'), '412', TO_DATE('2025-01-10', 'YYYY-MM-DD'), 'ACTIVE', 1001, 201);
-
-INSERT INTO Card (Card_ID, Card_Number, Card_Type, Expiration_Date, CVV_Code, Issue_Date, Card_Status, Account_ID, Customer_ID)
-VALUES (402, '5412020020024002', 'CREDIT', TO_DATE('2028-03-15', 'YYYY-MM-DD'), '839', TO_DATE('2025-03-15', 'YYYY-MM-DD'), 'ACTIVE', 1002, 202);
-
-INSERT INTO Card (Card_ID, Card_Number, Card_Type, Expiration_Date, CVV_Code, Issue_Date, Card_Status, Account_ID, Customer_ID)
-VALUES (403, '5412040040044003', 'CREDIT', TO_DATE('2027-06-01', 'YYYY-MM-DD'), '275', TO_DATE('2024-06-01', 'YYYY-MM-DD'), 'ACTIVE', 1004, 204);
+CREATE TABLE Card (
+    Card_ID         NUMBER(10)   NOT NULL,
+    Card_Number     VARCHAR2(19) NOT NULL,
+    Card_Type       VARCHAR2(30) NOT NULL,
+    Expiration_Date DATE         NOT NULL,
+    CVV_Code        VARCHAR2(4)  NOT NULL,
+    Issue_Date      DATE         DEFAULT SYSDATE  NOT NULL,
+    Card_Status     VARCHAR2(20) DEFAULT 'ACTIVE' NOT NULL,
+    Account_ID      NUMBER(10)   NOT NULL,
+    Customer_ID     NUMBER(10)   NOT NULL,
+    CONSTRAINT pk_card          PRIMARY KEY (Card_ID),
+    CONSTRAINT uq_card_number   UNIQUE (Card_Number),
+    CONSTRAINT fk_card_account  FOREIGN KEY (Account_ID)  REFERENCES Account (Account_ID),
+    CONSTRAINT fk_card_customer FOREIGN KEY (Customer_ID) REFERENCES Customer (Customer_ID),
+    CONSTRAINT chk_card_dates   CHECK (Expiration_Date > Issue_Date),
+    CONSTRAINT chk_card_status  CHECK (Card_Status IN ('ACTIVE', 'BLOCKED', 'EXPIRED', 'CANCELLED'))
+);
 
 -- 8. Loan
-INSERT INTO Loan (Loan_ID, Loan_Amount, Interest_Rate, Term, Application_Date, Approval_Status, Customer_ID)
-VALUES (501, 10000.00, 7.50, 24, TO_DATE('2026-01-15', 'YYYY-MM-DD'), 'APPROVED', 201);
-
-INSERT INTO Loan (Loan_ID, Loan_Amount, Interest_Rate, Term, Application_Date, Approval_Status, Customer_ID)
-VALUES (502, 25000.00, 8.25, 36, TO_DATE('2026-02-01', 'YYYY-MM-DD'), 'APPROVED', 202);
-
-INSERT INTO Loan (Loan_ID, Loan_Amount, Interest_Rate, Term, Application_Date, Approval_Status, Customer_ID)
-VALUES (503, 5000.00, 6.00, 12, TO_DATE('2025-04-10', 'YYYY-MM-DD'), 'PAID', 203);
+CREATE TABLE Loan (
+    Loan_ID          NUMBER(10)    NOT NULL,
+    Loan_Amount      NUMBER(15, 2) NOT NULL,
+    Interest_Rate    NUMBER(5, 2)  NOT NULL,
+    Term             NUMBER(5)     NOT NULL,
+    Application_Date DATE          DEFAULT SYSDATE   NOT NULL,
+    Approval_Status  VARCHAR2(20)  DEFAULT 'PENDING' NOT NULL,
+    Customer_ID      NUMBER(10)    NOT NULL,
+    CONSTRAINT pk_loan          PRIMARY KEY (Loan_ID),
+    CONSTRAINT fk_loan_customer FOREIGN KEY (Customer_ID) REFERENCES Customer (Customer_ID),
+    CONSTRAINT chk_loan_amount  CHECK (Loan_Amount > 0),
+    CONSTRAINT chk_loan_rate    CHECK (Interest_Rate >= 0),
+    CONSTRAINT chk_loan_term    CHECK (Term > 0),
+    CONSTRAINT chk_loan_status  CHECK (Approval_Status IN ('PENDING', 'APPROVED', 'REJECTED', 'PAID'))
+);
 
 -- 9. Loan_Payment
-INSERT INTO Loan_Payment (Payment_ID, Loan_ID, Customer_ID, Account_ID, Payment_Date, Payment_Amount, Remaining_Balance, Payment_Status, Late_Fee, Account_Cut_Off_Date)
-VALUES (601, 501, 201, 1001, TO_DATE('2026-02-15', 'YYYY-MM-DD'), 1000.00, 9000.00, 'COMPLETED', NULL, TO_DATE('2026-02-20', 'YYYY-MM-DD'));
-
-INSERT INTO Loan_Payment (Payment_ID, Loan_ID, Customer_ID, Account_ID, Payment_Date, Payment_Amount, Remaining_Balance, Payment_Status, Late_Fee, Account_Cut_Off_Date)
-VALUES (602, 502, 202, 1002, TO_DATE('2026-03-10', 'YYYY-MM-DD'), 2500.00, 22500.00, 'LATE', 150.00, TO_DATE('2026-03-01', 'YYYY-MM-DD'));
-
-INSERT INTO Loan_Payment (Payment_ID, Loan_ID, Customer_ID, Account_ID, Payment_Date, Payment_Amount, Remaining_Balance, Payment_Status, Late_Fee, Account_Cut_Off_Date)
-VALUES (603, 503, 203, 1003, TO_DATE('2026-04-10', 'YYYY-MM-DD'), 5000.00, 0.00, 'COMPLETED', 0.00, TO_DATE('2026-04-15', 'YYYY-MM-DD'));
+CREATE TABLE Loan_Payment (
+    Payment_ID           NUMBER(10)    NOT NULL,
+    Loan_ID              NUMBER(10)    NOT NULL,
+    Customer_ID          NUMBER(10)    NOT NULL,
+    Account_ID           NUMBER(10)    NOT NULL,
+    Payment_Date         DATE          DEFAULT SYSDATE     NOT NULL,
+    Payment_Amount       NUMBER(15, 2) NOT NULL,
+    Remaining_Balance    NUMBER(15, 2) NOT NULL,
+    Payment_Status       VARCHAR2(20)  DEFAULT 'COMPLETED' NOT NULL,
+    Late_Fee             NUMBER(10, 2),
+    Account_Cut_Off_Date DATE,
+    CONSTRAINT pk_loan_payment PRIMARY KEY (Payment_ID),
+    CONSTRAINT fk_lp_loan      FOREIGN KEY (Loan_ID)     REFERENCES Loan (Loan_ID),
+    CONSTRAINT fk_lp_customer  FOREIGN KEY (Customer_ID) REFERENCES Customer (Customer_ID),
+    CONSTRAINT fk_lp_account   FOREIGN KEY (Account_ID)  REFERENCES Account (Account_ID),
+    CONSTRAINT chk_lp_amount   CHECK (Payment_Amount > 0),
+    CONSTRAINT chk_lp_rem_bal  CHECK (Remaining_Balance >= 0),
+    CONSTRAINT chk_lp_late_fee CHECK (Late_Fee IS NULL OR Late_Fee >= 0),
+    CONSTRAINT chk_lp_status   CHECK (Payment_Status IN ('PENDING', 'COMPLETED', 'LATE', 'FAILED'))
+);
 
 -- 10. Bank_Transaction
--- Branch deposit
-INSERT INTO Bank_Transaction (Transaction_ID, Transaction_Date, Transaction_Type, Amount, Description, Sender_Account_ID, Receiver_Account_ID, ECustomer_ID, Card_ID, Employee_ID)
-VALUES (701, TO_DATE('2026-01-20', 'YYYY-MM-DD'), 'DEPOSIT', 1500.00, 'Initial cash deposit at branch', 1001, NULL, NULL, NULL, 101);
+CREATE TABLE Bank_Transaction (
+    Transaction_ID      NUMBER(10)    NOT NULL,
+    Transaction_Date    DATE          DEFAULT SYSDATE NOT NULL,
+    Transaction_Type    VARCHAR2(20)  NOT NULL,
+    Amount              NUMBER(15, 2) NOT NULL,
+    Description         VARCHAR2(255),
+    Sender_Account_ID   NUMBER(10)    NOT NULL,
+    Receiver_Account_ID NUMBER(10),
+    ECustomer_ID        NUMBER(10),
+    Card_ID             NUMBER(10),
+    Employee_ID         NUMBER(10),
+    CONSTRAINT pk_bank_tx     PRIMARY KEY (Transaction_ID),
+    CONSTRAINT fk_tx_sender   FOREIGN KEY (Sender_Account_ID)   REFERENCES Account (Account_ID),
+    CONSTRAINT fk_tx_receiver FOREIGN KEY (Receiver_Account_ID) REFERENCES Account (Account_ID),
+    CONSTRAINT fk_tx_ext_cust FOREIGN KEY (ECustomer_ID)        REFERENCES External_Customer (ECustomer_ID),
+    CONSTRAINT fk_tx_card     FOREIGN KEY (Card_ID)             REFERENCES Card (Card_ID),
+    CONSTRAINT fk_tx_employee FOREIGN KEY (Employee_ID)         REFERENCES Employee (Employee_ID),
+    CONSTRAINT chk_tx_type    CHECK (Transaction_Type IN ('WITHDRAWAL', 'TRANSFER', 'DEPOSIT')),
+    CONSTRAINT chk_tx_amount  CHECK (Amount > 0),
+    CONSTRAINT chk_tx_target  CHECK (NOT (Receiver_Account_ID IS NOT NULL AND ECustomer_ID IS NOT NULL)),
+    CONSTRAINT chk_tx_self    CHECK (Receiver_Account_ID IS NULL OR Receiver_Account_ID <> Sender_Account_ID)
+);
 
--- ATM withdrawal (with Card, without Employee)
-INSERT INTO Bank_Transaction (Transaction_ID, Transaction_Date, Transaction_Type, Amount, Description, Sender_Account_ID, Receiver_Account_ID, ECustomer_ID, Card_ID, Employee_ID)
-VALUES (702, TO_DATE('2026-02-05', 'YYYY-MM-DD'), 'WITHDRAWAL', 300.00, 'ATM cash withdrawal', 1001, NULL, NULL, 401, NULL);
+-- =========================================================================
+-- Verification Queries (Run as HOMEWORKU)
+-- =========================================================================
+SELECT table_name, tablespace_name, status
+FROM user_tables
+ORDER BY table_name;
 
--- Internal transfer between two bank accounts
-INSERT INTO Bank_Transaction (Transaction_ID, Transaction_Date, Transaction_Type, Amount, Description, Sender_Account_ID, Receiver_Account_ID, ECustomer_ID, Card_ID, Employee_ID)
-VALUES (703, TO_DATE('2026-03-12', 'YYYY-MM-DD'), 'TRANSFER', 500.00, 'Internal transfer to account 1002', 1001, 1002, NULL, NULL, 102);
-
--- External transfer to an external bank customer
-INSERT INTO Bank_Transaction (Transaction_ID, Transaction_Date, Transaction_Type, Amount, Description, Sender_Account_ID, Receiver_Account_ID, ECustomer_ID, Card_ID, Employee_ID)
-VALUES (704, TO_DATE('2026-04-02', 'YYYY-MM-DD'), 'TRANSFER', 1200.00, 'External wire transfer via IBAN', 1003, NULL, 301, NULL, 103);
-
--- Deposit with card and employee
-INSERT INTO Bank_Transaction (Transaction_ID, Transaction_Date, Transaction_Type, Amount, Description, Sender_Account_ID, Receiver_Account_ID, ECustomer_ID, Card_ID, Employee_ID)
-VALUES (705, TO_DATE('2026-05-18', 'YYYY-MM-DD'), 'DEPOSIT', 2000.00, 'Branch card deposit', 1004, NULL, NULL, 403, 104);
-
-COMMIT;
-
-
--- for making sure that the data is inserted correctly, you can run the following SELECT statements to verify the inserted data:
-SELECT 'BRANCH' AS table_name, COUNT(*) AS row_count FROM Branch
-UNION ALL SELECT 'EMPLOYEE', COUNT(*) FROM Employee
-UNION ALL SELECT 'CUSTOMER', COUNT(*) FROM Customer
-UNION ALL SELECT 'EXTERNAL_CUSTOMER', COUNT(*) FROM External_Customer
-UNION ALL SELECT 'ACCOUNT', COUNT(*) FROM Account
-UNION ALL SELECT 'CUSTOMER_ACCOUNT', COUNT(*) FROM Customer_Account
-UNION ALL SELECT 'CARD', COUNT(*) FROM Card
-UNION ALL SELECT 'LOAN', COUNT(*) FROM Loan
-UNION ALL SELECT 'LOAN_PAYMENT', COUNT(*) FROM Loan_Payment
-UNION ALL SELECT 'BANK_TRANSACTION', COUNT(*) FROM Bank_Transaction;
+SELECT table_name, constraint_type, COUNT(*) AS constraint_count
+FROM user_constraints
+GROUP BY table_name, constraint_type
+ORDER BY table_name, constraint_type;
