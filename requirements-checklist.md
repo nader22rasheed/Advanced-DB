@@ -15,12 +15,12 @@
 - [x] 1.9 Build 10-table Bank Management System schema + seed data
 
 ## Part 2: Active Databases & PL/SQL
-- [ ] 2.1 Prevent UPDATE/DELETE on financial transactions
-- [ ] 2.2 Prevent DELETE on accounts with unpaid loans or positive balance
-- [ ] 2.3 Validate balance and update sender/receiver balances on transactions
-- [ ] 2.4 Auto-calculate remaining loan balance and deduct payment from account
-- [ ] 2.5 Build universal JSON audit log table + trigger on `Account`
-- [ ] 2.6 Query all changes for Account 1001 in descending order (output saved)
+- [x] 2.1 Prevent UPDATE/DELETE on financial transactions
+- [x] 2.2 Prevent DELETE on accounts with unpaid loans or positive balance
+- [x] 2.3 Validate balance and update sender/receiver balances on transactions
+- [x] 2.4 Auto-calculate remaining loan balance and deduct payment from account
+- [x] 2.5 Build universal JSON audit log table + trigger on `Account`
+- [x] 2.6 Query all changes for Account 1001 in descending order (output saved)
 
 ## Part 3: Multidimensional Databases & Data Mining
 - [ ] 3.1 Choose and justify multidimensional schema
