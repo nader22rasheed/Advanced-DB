@@ -23,4 +23,16 @@ When adding more data after Part 2 is installed:
 - Rows in `Bank_Transaction` cannot be updated or deleted.
 - Loan payments must be inserted one row at a time (`INSERT ... VALUES`).
 
-Part 3 needs one more privilege for the materialized view, granted as `SYSTEM`: `GRANT CREATE MATERIALIZED VIEW TO homeworku;`
+## Running Part 3
+Requires Oracle with partitioning (Part 3 was built and tested on Oracle 21c XE; 11g XE does not support partitioning), the Part 1 seed data and the Part 2 triggers. First run as `SYSTEM`: `GRANT CREATE MATERIALIZED VIEW TO homeworku;`
+
+Then run the scripts in `code/part3_dw_mining/` as `HOMEWORKU`, in this order:
+1. `01_dw_schema.sql`: the seven star schema tables, including the partitioned fact table.
+2. `02_seed_bank_test_data.sql`: generated test data. Run it once only: the Part 2 trigger does not allow its transactions to be deleted.
+3. `03_load_dw.sql`: loads the star schema and checks the totals. Run it once.
+4. `04_materialized_view.sql`: step by step, because each step shows one idea.
+5. `05_rollup_totals.sql`, `06_branch_performance.sql` and `07_weka_export.sql`: queries only. The last step of each file is the final answer.
+
+`loan_default.arff` is the output of `07_weka_export.sql`. Open it in Weka 3.8 and run `OneR` and `J48` with 10-fold cross-validation. The data is generated, so the result shows the method and is not a finding about real customers.
+
+The editable star schema drawing is `report/star-schema.drawio`, and the report draft is `report/ADB_Report.docx`.
