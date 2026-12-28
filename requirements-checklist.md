@@ -23,14 +23,14 @@
 - [x] 2.6 Query all changes for Account 1001 in descending order (output saved)
 
 ## Part 3: Multidimensional Databases & Data Mining
-- [ ] 3.1 Choose and justify multidimensional schema
-- [ ] 3.2 Draw Fact/Dimension diagram with measures and hierarchies
-- [ ] 3.3 Explain surrogate keys and operational table denormalization
-- [ ] 3.4 DDL for Fact, Time, and Account + Fact partitioning + composite partitioning explanation
-- [ ] 3.5 Fast-refresh Materialized View (Fact + Time + Branch)
-- [ ] 3.6 2026 ROLLUP query by Region, City, and Quarter with subtotals and grand total
-- [ ] 3.7 2026 Analytic SQL (branch total, regional rank, YTD cumulative sum, QoQ growth)
-- [ ] 3.8 Export Weka `.arff` sample and predict `Loan_Default`
+- [x] 3.1 Choose and justify multidimensional schema
+- [x] 3.2 Draw Fact/Dimension diagram with measures and hierarchies
+- [x] 3.3 Explain surrogate keys and operational table denormalization
+- [x] 3.4 DDL for Fact, Time, and Account + Fact partitioning + composite partitioning explanation
+- [x] 3.5 Fast-refresh Materialized View (Fact + Time + Branch)
+- [x] 3.6 2026 ROLLUP query by Region, City, and Quarter with subtotals and grand total
+- [x] 3.7 2026 Analytic SQL (branch total, regional rank, YTD cumulative sum, QoQ growth)
+- [x] 3.8 Export Weka `.arff` sample and predict `Loan_Default`
 
 ## Submission
 - [ ] Organized Arabic technical report (PDF) with all code, outputs, logs, and diagrams
